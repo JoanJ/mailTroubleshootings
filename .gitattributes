@@ -1,0 +1,2 @@
+*.go linguist-language=Go
+*.php linguist-detectable=false
