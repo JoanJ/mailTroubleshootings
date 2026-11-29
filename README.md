@@ -1,11 +1,19 @@
 # mailTroubleshootings
 
-Small Go CLI to inspect SPF, DMARC, and DKIM DNS records.
+Small Go CLI to inspect email DNS records: SPF, DMARC, and DKIM.
 
-## Install / build
+## Build
 
 ```sh
 go build -o mailcheck .
+```
+
+Cross-compile:
+
+```sh
+GOOS=linux GOARCH=amd64 go build -o mailcheck-linux-amd64 .
+GOOS=windows GOARCH=amd64 go build -o mailcheck.exe .
+GOOS=darwin GOARCH=arm64 go build -o mailcheck-darwin-arm64 .
 ```
 
 ## Usage
@@ -14,7 +22,7 @@ go build -o mailcheck .
 # SPF + DMARC
 ./mailcheck -domain example.com
 
-# Include DKIM selectors
+# DKIM (repeatable or comma-separated selectors)
 ./mailcheck -domain example.com -dkim-selector google -dkim-selector selector1
 
 # Optional SPF include suggestion
@@ -26,7 +34,16 @@ go build -o mailcheck .
 
 ## Flags
 
-- `-domain` - domain to inspect (required)
-- `-dkim-selector` - DKIM selector, repeatable or comma-separated
-- `-suggest-spf-include` - optional SPF include to suggest if missing
-- `-json` - output JSON
+| Flag | Description |
+| --- | --- |
+| `-domain` | Domain to inspect (required) |
+| `-dkim-selector` | DKIM selector; repeatable or comma-separated |
+| `-suggest-spf-include` | Suggest adding this SPF include if missing (e.g. `_spf.example.net`) |
+| `-json` | Print JSON output |
+
+## Notes
+
+- SPF: looks up TXT records on `<domain>` containing `v=spf1`.
+- DMARC: looks up TXT records on `_dmarc.<domain>` containing `v=DMARC1`.
+- DKIM: looks up TXT records on `<selector>._domainkey.<domain>`.
+- No provider-specific defaults; all selectors/includes are passed explicitly.
